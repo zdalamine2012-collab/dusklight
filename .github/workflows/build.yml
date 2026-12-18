@@ -300,3 +300,4 @@ jobs:
             build/install/mods/
             build/install/debug.7z
             build/install/sdk/
+# Trigger ARM32 build
