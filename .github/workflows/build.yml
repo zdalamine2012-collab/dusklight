@@ -1,4 +1,3 @@
-
 name: Build
 
 on:
@@ -184,7 +183,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get -y install ninja-build
+          sudo apt-get -y install ninja-build protobuf-compiler
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -209,7 +208,7 @@ jobs:
         uses: mozilla-actions/sccache-action@v0.0.10
 
       - name: Configure CMake
-        run: cmake --preset ${{matrix.preset}}
+        run: cmake --preset ${{matrix.preset}} -DPROTOC_EXECUTABLE=/usr/bin/protoc
 
       - name: Build native library
         run: cmake --build --preset ${{matrix.preset}} --target dusklight
@@ -300,4 +299,5 @@ jobs:
             build/install/mods/
             build/install/debug.7z
             build/install/sdk/
+
 # Trigger ARM32 build
