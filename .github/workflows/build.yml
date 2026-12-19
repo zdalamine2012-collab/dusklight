@@ -199,7 +199,7 @@ jobs:
         uses: mozilla-actions/sccache-action@v0.0.10
 
       - name: Configure CMake
-        run: cmake --preset ${{ matrix.preset }} -DPROTOC_EXECUTABLE=/usr/bin/protoc
+        run: cmake --preset ${{ matrix.preset }} -DPROTOC_EXECUTABLE=/usr/bin/protoc -DDUSK_ENABLE_CODE_MODS=OFF
 
       - name: Build native library
         run: cmake --build --preset ${{ matrix.preset }} --target dusklight
