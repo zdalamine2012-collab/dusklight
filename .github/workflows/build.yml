@@ -170,7 +170,7 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      - name: Fix ARM32 narrowing error
+      - name: Fix ARM32 narrowing errors
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -182,31 +182,47 @@ jobs:
           if "#include <limits>" not in source:
               if "#include <list>" not in source:
                   raise SystemExit("ERROR: Could not find #include <list>")
+
               source = source.replace(
                   "#include <list>",
                   "#include <list>\n#include <cstddef>\n#include <limits>",
                   1
               )
 
-          pattern = r"(?m)^([ \t]*)ByteBuffer blob\{n\};[ \t]*$"
+          fixes = [
+              (
+                  r"(?m)^([ \t]*)ByteBuffer blob\{n\};[ \t]*$",
+                  "blob",
+                  "n"
+              ),
+              (
+                  r"(?m)^([ \t]*)ByteBuffer data\{size\};[ \t]*$",
+                  "data",
+                  "size"
+              ),
+          ]
 
-          replacement = (
-              r"\1if (n > std::numeric_limits<std::size_t>::max()) {\n"
-              r"\1  return std::nullopt;\n"
-              r"\1}\n"
-              r"\1\n"
-              r"\1ByteBuffer blob{static_cast<std::size_t>(n)};"
-          )
-
-          source, count = re.subn(pattern, replacement, source)
-
-          if count != 1:
-              raise SystemExit(
-                  f"ERROR: Expected one ByteBuffer blob{{n}} occurrence, found {count}"
+          for pattern, name, variable in fixes:
+              replacement = (
+                  rf"\1if ({variable} > std::numeric_limits<std::size_t>::max()) {{"
+                  "\n"
+                  r"\1  return std::nullopt;"
+                  "\n"
+                  r"\1}"
+                  "\n"
+                  r"\1ByteBuffer " + name +
+                  r"{static_cast<std::size_t>(" + variable + r")};"
               )
 
+              source, count = re.subn(pattern, replacement, source)
+
+              if count != 1:
+                  raise SystemExit(
+                      f"ERROR: Expected one ByteBuffer {name} occurrence, found {count}"
+                  )
+
           path.write_text(source)
-          print("ARM32 narrowing fix applied successfully.")
+          print("Both ARM32 narrowing fixes applied successfully.")
           PY
 
       - name: Install dependencies
